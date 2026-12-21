@@ -1,0 +1,4 @@
+.stage { overflow: auto; padding: 24px; }
+.empty { color: var(--color-muted); text-align: center; margin-top: 80px; }
+@media (max-width: 1150px) { .stage { padding: 12px; } }
+@media print { .stage { padding: 0; overflow: visible; } }

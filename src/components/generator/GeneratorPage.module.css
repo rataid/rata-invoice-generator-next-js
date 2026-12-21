@@ -1,0 +1,24 @@
+.app { display: grid; grid-template-columns: 440px 1fr; height: 100vh; }
+.editor { overflow-y: auto; background: var(--color-surface); border-right: 1px solid var(--color-border); padding: 14px 16px 60px; }
+.toolbar { display: flex; gap: var(--space-2); position: sticky; top: -14px; background: var(--color-surface); padding: 10px 0; z-index: 5; border-bottom: 1px solid var(--color-border); margin-bottom: 12px; }
+.panes { display: none; }
+.paneOn { outline: 2px solid var(--color-primary); }
+.paneDownload { flex: 1; }
+
+@media (max-width: 1150px) {
+  .panes { display: flex; gap: 6px; position: sticky; top: 0; z-index: 10; background: var(--color-surface); padding: 8px 12px; border-bottom: 1px solid var(--color-border); }
+  .panes > * { flex: 1; min-height: 40px; }
+  .app { grid-template-columns: 1fr; height: auto; }
+  .editor { border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .toolbarDownload { display: none; }
+  .root[data-pane="form"] .app > main { display: none; }
+  .root[data-pane="preview"] .editor { display: none; }
+}
+
+@media print {
+  @page { size: A4; margin: 0; }
+  .app, .panes { display: none; }
+  .printNotice { display: block; }
+}
+
+.printNotice { display: none; padding: 24px; font-size: 14px; }

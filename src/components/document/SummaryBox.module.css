@@ -1,0 +1,6 @@
+div.sum { padding: 2px 0; }
+.sum div { display: flex; justify-content: space-between; padding: 5px 10px; border-bottom: 1px solid var(--color-border); }
+.sum div:last-child { border-bottom: 0; }
+.sum .grand { font-weight: 700; }
+.stated { padding: 6px 2px; display: flex; gap: 6px; }
+.stated b { font-weight: 600; }

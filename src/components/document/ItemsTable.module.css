@@ -1,0 +1,7 @@
+.wrap { border: 1px solid var(--color-border); border-radius: 8px; margin-top: 14px; }
+.items th { color: #333; }
+.no { width: 30px; }
+.qty { width: 40px; }
+.right { text-align: right; }
+.muted { color: var(--color-muted); }
+.sub { font-size: 9px; color: var(--color-muted); }

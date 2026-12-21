@@ -1,0 +1,4 @@
+.alert { font-size: 12px; line-height: 1.4; border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 10px; margin-top: var(--space-2); }
+.info { color: var(--color-text); background: var(--color-page); }
+.warning { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+.error { color: var(--color-danger); background: #fee2e2; border-color: #fecaca; }

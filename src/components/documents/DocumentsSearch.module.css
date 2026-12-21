@@ -1,0 +1,9 @@
+.page { max-width: 1100px; margin: 0 auto; padding: var(--space-5) var(--space-4); }
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.title { margin: 0; font-size: 18px; }
+.back { color: var(--color-primary); font-size: 13px; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-4); }
+.grow { flex: 1; min-width: 220px; }
+.counts { margin: 0 0 var(--space-2); font-size: 13px; }
+.empty { color: var(--color-muted); }
+.scroll { overflow-x: auto; }

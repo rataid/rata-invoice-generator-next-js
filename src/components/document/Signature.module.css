@@ -1,0 +1,4 @@
+.sign { display: flex; justify-content: flex-end; margin-top: 18px; }
+.inner { text-align: center; min-width: 180px; }
+.blank { height: 70px; }
+.label { color: var(--color-muted); border-top: 1px solid #111; min-width: 190px; padding-top: 4px; }

@@ -1,0 +1,4 @@
+.info { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; padding: 4px 8px; align-content: start; }
+.right { text-align: right; }
+.label { font-size: 9px; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.value { font-weight: 600; }

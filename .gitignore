@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+.env.*
+!.env.example
+*.tsbuildinfo
+tests/fixtures
+.superpowers/
+.claude/settings.local.json
+next-env.d.ts
+coverage/
+*.log
+.DS_Store

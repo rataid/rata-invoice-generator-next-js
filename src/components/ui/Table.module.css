@@ -1,0 +1,4 @@
+.table { width: 100%; border-collapse: collapse; }
+.table th { font-weight: 500; color: var(--color-text); text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--color-border); }
+.table td { padding: 8px; border-bottom: 1px solid var(--color-border); }
+.table tr:last-child td { border-bottom: 0; }
