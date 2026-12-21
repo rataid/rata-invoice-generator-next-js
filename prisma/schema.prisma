@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DocType {
+  INVOICE
+  RECEIPT
+}
+
+model Document {
+  id             String   @id @default(cuid())
+  type           DocType
+  orderId        String
+  orderRef       String
+  numberDocument String   @unique
+  createdAt      DateTime @default(now())
+  downloads      DocumentDownload[]
+
+  @@unique([orderId, type])
+  @@index([orderRef])
+}
+
+model DocumentDownload {
+  id         String    @id @default(cuid())
+  documentId String
+  document   Document  @relation(fields: [documentId], references: [id])
+  isSummary  Boolean
+  copyMark   Boolean
+  failedAt   DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([documentId])
+}
