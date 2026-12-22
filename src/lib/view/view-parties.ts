@@ -8,13 +8,6 @@ import type { ViewCustomer } from './view';
 const clean = (v: unknown): string => String(v == null ? '' : v).trim();
 const phoneFmt = (p: unknown): string => (p ? (String(p).startsWith('62') ? '+' + p : String(p)) : '');
 
-export function addDays(iso: string, days: number): string {
-  if (!iso) return '';
-  const d = new Date(iso + 'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
 /** Order, then unit, then the header whose label is the order type, then the primary one. */
 export function pickHeader(headers: readonly RawHeader[] | null, o: RawOrder, visit: RawVisitAndUnit | null, type: InvoiceType | null): RawHeader | null {
   const list = headers || [];

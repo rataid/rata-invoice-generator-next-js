@@ -8,20 +8,13 @@ export function infoRows(kind: DocumentKind, a: {
   documentNumber: string | null;
   ref: string;
   orderDate: string;
-  dueDate: string;
   visitDate: string;
 }): InfoRow[] {
-  const rows: InfoRow[] = kind === 'receipt'
-    ? [
-      { label: 'Order #', value: a.ref.toUpperCase() },
-      { label: 'Due Date', value: fmtDate(a.dueDate) },
-      { label: 'Visit Date', value: fmtDate(a.visitDate) },
-    ]
-    : [
-      { label: 'Order Date', value: fmtDate(a.orderDate) },
-      { label: 'Order ID', value: a.ref },
-      { label: 'Visit Date', value: fmtDate(a.visitDate) },
-    ];
+  const rows: InfoRow[] = [
+    { label: 'Order Date', value: fmtDate(a.orderDate) },
+    { label: 'Order ID', value: a.ref },
+    { label: 'Visit Date', value: fmtDate(a.visitDate) },
+  ];
   if (a.documentNumber !== null) rows.unshift({ label: kind === 'receipt' ? 'Receipt No.' : 'Invoice No.', value: a.documentNumber });
   return rows;
 }

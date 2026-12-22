@@ -1,5 +1,5 @@
 import { isTanamVinir } from '@/lib/order/classify';
-import { applyAlias, DEFAULT_RULES, receiptName, stageName } from '@/lib/order/map-lines';
+import { aliasTitle, applyAlias, DEFAULT_RULES, receiptName, stageName } from '@/lib/order/map-lines';
 import { hideExcluded } from '@/lib/order/hidden-items';
 import { orderBody, type ParsedOrder } from '@/lib/order/order-lines';
 import {
@@ -44,7 +44,12 @@ export function chooseBody(a: Args): ChosenBody {
 
   let rows = body.rows;
   if (!receipt && a.hideDentistFeeItems) rows = hideExcluded(rows);
-  if (receipt && a.aliasOn) rows = rows.map((x) => ({ ...x, title: stageName(x.stage, receiptName(x.title, DEFAULT_RULES), DEFAULT_RULES) }));
+  if (receipt && a.aliasOn) {
+    rows = rows.map((x) => {
+      const aliased = tv ? x.title : aliasTitle(x, DEFAULT_RULES);
+      return { ...x, title: stageName(x.stage, aliased !== x.title ? aliased : receiptName(x.title, DEFAULT_RULES), DEFAULT_RULES) };
+    });
+  }
   if (!receipt && a.aliasOn) {
     const products = (plan && plan.planInvoice && plan.planInvoice.products) || [];
     rows = applyAlias(rows, products, tv && a.type ? a.type : 'RATA', true, DEFAULT_RULES);
