@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@modelcontextprotocol/client": "2.6.0",
     "@prisma/client": "6.19.3",
     "jspdf": "2.5.1",
     "jspdf-autotable": "3.8.2",

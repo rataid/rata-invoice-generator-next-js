@@ -23,8 +23,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       METABASE_URL: ${METABASE_URL:?Set METABASE_URL in .env}
-      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
-      APP_URL: ${APP_URL:?Set APP_URL in .env}
+      METABASE_API_KEY: ${METABASE_API_KEY:?Set METABASE_API_KEY in .env}
     ports:
       - "3000:3000"
 
