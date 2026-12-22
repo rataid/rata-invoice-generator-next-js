@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { Button } from '@/components/ui/Button';
 import { availability } from '@/lib/order/availability';
 import { buildView } from '@/lib/view/build-view';
@@ -28,6 +28,11 @@ export function GeneratorPage() {
   const onLoaded = useCallback((loaded: LoadedOrder) => dispatch({ type: 'orderLoaded', loaded }), []);
   const onRefFound = useCallback((ref: string) => dispatch({ type: 'refChanged', ref }), []);
   const order = useOrder(onLoaded, onRefFound);
+
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref) dispatch({ type: 'refChanged', ref: ref.trim() });
+  }, []);
 
   const view = useMemo(() => (state.data ? buildView(state.data, viewOptions(state)) : null), [state]);
   const facts = useMemo(() => (state.data ? orderFacts(state.data) : null), [state.data]);
