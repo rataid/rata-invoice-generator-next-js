@@ -11,7 +11,7 @@ import type { PlanData } from '@/lib/order/types';
 import { chooseBody } from './view-body';
 import type { OrderData, ViewOptions } from './view-input';
 import {
-  addDays, addressText, clinicContact, customerOf, pickHeader, pickSigner,
+  addressText, clinicContact, customerOf, pickHeader, pickSigner,
 } from './view-parties';
 import { hiddenHint, infoRows, statedWords, summaryRows, viewRows } from './view-sections';
 import type { DocumentView } from './view';
@@ -50,7 +50,8 @@ export function buildView(data: OrderData, options: ViewOptions): DocumentView {
 
   const blocked = av[kind];
   const hidden = receipt ? null : hiddenItems(type, plan, options.fullInvoiceOn, parsed.lines);
-  const appliedVouchers = chosen.isSlip || chosen.isFull ? [] : (data.order.vouchers || []).filter(Boolean);
+  const isFullDocument = receipt ? tv && options.fullInvoiceOn && !!plan?.planOrders?.length : chosen.isFull;
+  const appliedVouchers =chosen.isSlip || chosen.isFull ? [] : (data.order.vouchers || []).filter(Boolean);
 
   return {
     kind,
@@ -63,12 +64,12 @@ export function buildView(data: OrderData, options: ViewOptions): DocumentView {
       documentNumber: options.documentNumber ?? null,
       ref,
       orderDate,
-      dueDate: addDays(orderDate, 7),
       visitDate: data.visit && data.visit.visit ? String(data.visit.visit).slice(0, 10) : '',
     }),
     customer: customerOf(o, addressText(data.address, data.region)),
     nameHeading: receipt ? 'Product/Service Name' : 'Name',
     rows: viewRows(body.rows),
+    fullNote: isFullDocument ? `* This is full ${kindName.toLowerCase()}` : null,
     appliedVouchers,
     summary: summaryRows(kind, body),
     statedAmount: body.total,

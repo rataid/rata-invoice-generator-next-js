@@ -63,6 +63,8 @@ export interface DocumentView {
   /** Heading of the first items column. */
   nameHeading: string;
   rows: ViewRow[];
+  /** Disclaimer under the items table of a full invoice or full receipt. */
+  fullNote: string | null;
   appliedVouchers: string[];
   summary: SummaryRow[];
   statedAmount: number;
