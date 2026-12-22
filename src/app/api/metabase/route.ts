@@ -1,18 +1,12 @@
-import { refreshTokens } from '@/lib/auth/oauth';
-import { clearSessionCookie, createTokenSessionCookie, readTokenSession } from '@/lib/auth/session';
 import { QUESTION_IDS } from '@/lib/metabase/questions';
-import { callSavedQuestion, SESSION_ENDED, type QuestionParameter } from '@/lib/metabase/mcp';
+import { callSavedQuestion, type QuestionParameter } from '@/lib/metabase/api';
 import { isConfigured } from '@/lib/metabase/server';
 
 export const dynamic = 'force-dynamic';
 
 const TAG = /^[a-z_][a-z0-9_]{0,40}$/i;
-const REFRESH_WINDOW_MS = 60_000;
 
-const fail = (error: string, status: number, headers?: Record<string, string>) =>
-  Response.json({ error }, { status, headers });
-
-const sessionEnded = () => fail(SESSION_ENDED, 401, { 'Set-Cookie': clearSessionCookie() });
+const fail = (error: string, status: number) => Response.json({ error }, { status });
 
 export async function GET() {
   return Response.json({ configured: isConfigured() });
@@ -20,8 +14,6 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!isConfigured()) return fail('Metabase is not configured on the server.', 503);
-  let session = await readTokenSession(req);
-  if (!session) return sessionEnded();
 
   let body: any;
   try { body = await req.json(); } catch { return fail('Invalid request.', 400); }
@@ -42,24 +34,7 @@ export async function POST(req: Request) {
     parameters.push({ id: tag, value });
   }
 
-  let refreshedCookie: string | null = null;
-  if (session.expiresAt - Date.now() < REFRESH_WINDOW_MS && session.refreshToken) {
-    try {
-      session = await refreshTokens(session);
-      refreshedCookie = await createTokenSessionCookie(session);
-      if (!refreshedCookie) return sessionEnded();
-    } catch {
-      return sessionEnded();
-    }
-  }
-
-  const result = await callSavedQuestion(session, id, parameters);
-  if (!result.ok) {
-    if (result.sessionExpired) return fail(result.error, result.status, { 'Set-Cookie': clearSessionCookie() });
-    return fail(result.error, result.status, refreshedCookie ? { 'Set-Cookie': refreshedCookie } : undefined);
-  }
-  return Response.json(
-    { rows: result.rows, cols: result.cols },
-    refreshedCookie ? { headers: { 'Set-Cookie': refreshedCookie } } : undefined
-  );
+  const result = await callSavedQuestion(id, parameters);
+  if (!result.ok) return fail(result.error, result.status);
+  return Response.json({ rows: result.rows, cols: result.cols });
 }
