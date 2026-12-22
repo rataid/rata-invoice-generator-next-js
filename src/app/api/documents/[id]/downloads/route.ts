@@ -1,6 +1,6 @@
 import { fail, originMatchesHost } from '@/lib/auth/request';
 import { db } from '@/lib/db/client';
-import { downloadState } from '@/lib/db/downloads';
+import { plainDownloadCount } from '@/lib/db/downloads';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,9 +15,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     const result = await db.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<{ type: 'INVOICE' | 'RECEIPT' }[]>`SELECT "type" FROM "Document" WHERE "id" = ${params.id} FOR UPDATE`;
       if (locked.length === 0) return null;
-      const { downloadCount, firstIsSummary } = await downloadState(tx, params.id);
-      const isSummary = firstIsSummary ?? body.isSummary;
-      const copyMark = isSummary || downloadCount > 0;
+      const isSummary: boolean = body.isSummary;
+      const copyMark = isSummary || (await plainDownloadCount(tx, params.id)) > 0;
       const row = await tx.documentDownload.create({
         data: { documentId: params.id, isSummary, copyMark },
         select: { id: true }

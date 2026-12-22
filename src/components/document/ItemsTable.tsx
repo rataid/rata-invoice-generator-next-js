@@ -3,8 +3,9 @@ import { rupiah } from '@/lib/money/money';
 import type { ViewRow } from '@/lib/view/view';
 import styles from './ItemsTable.module.css';
 
-export function ItemsTable({ nameHeading, rows }: { nameHeading: string; rows: ViewRow[] }) {
+export function ItemsTable({ nameHeading, rows, note }: { nameHeading: string; rows: ViewRow[]; note: string | null }) {
   return (
+    <>
     <div className={styles.wrap}>
       <Table className={styles.items}>
         <thead>
@@ -31,5 +32,7 @@ export function ItemsTable({ nameHeading, rows }: { nameHeading: string; rows: V
         </tbody>
       </Table>
     </div>
+    {note && <p className={styles.note}>{note}</p>}
+    </>
   );
 }

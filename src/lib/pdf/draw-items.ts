@@ -1,5 +1,5 @@
 import type { UserOptions } from 'jspdf-autotable';
-import { COLOR, CONTENT_WIDTH, PAGE, drawBox, drawText, drawWatermark, formatRupiah, setFont, type PdfContext } from './context';
+import { COLOR, CONTENT_WIDTH, PAGE, drawBox, drawText, drawWatermark, ensureRoom, formatRupiah, setFont, type PdfContext } from './context';
 
 export type AutoTable = (doc: PdfContext['doc'], options: UserOptions) => void;
 
@@ -51,6 +51,12 @@ export function drawItemsTable(ctx: PdfContext, autoTable: AutoTable, fontName: 
     },
   });
   ctx.y = lastTableBottom(ctx) + 4;
+  if (view.fullNote) {
+    ensureRoom(ctx, 6);
+    setFont(ctx, 'normal', 9.5, COLOR.muted);
+    drawText(ctx, view.fullNote, PAGE.margin, ctx.y + 1);
+    ctx.y += 7;
+  }
 }
 
 export function drawAppliedVoucher(ctx: PdfContext): void {

@@ -4,4 +4,5 @@
 .qty { width: 40px; }
 .right { text-align: right; }
 .muted { color: var(--color-muted); }
+.note { margin: 6px 0 0; font-size: 11px; color: var(--color-muted); }
 .sub { font-size: 9px; color: var(--color-muted); }

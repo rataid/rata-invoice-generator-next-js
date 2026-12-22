@@ -10,6 +10,7 @@ export const MAP_GROUPS: ReadonlyArray<readonly [alias: string, ids: string]> = 
   ["Veneer Emax", "cm2omty7b0c1gqt7i87cqfhqt"],
   ["Veneer Porcelain", "cm7p6ygse0qge144bzhtpxe7o cm7p6m2zj0qga144bae9goov5 clv0e9srf02leaw09a8lfamfo cm7p6zrcl0qgf144b1x1fkjkk cm7p6psa30qgb144benpy76l0 clvbrypet006igq082km5xxd7 cm8ct5bnm0683vx5ivwv2cc3b cm7p6geej0qg4144bb2qv7y58 cm7p6hs2r0qg6144be5gixjc6 cm8ct5xwz0684vx5ilebdxwqh cm7p6h2mq0qg5144bymun5fdi cm7p6i5m50qg7144b6cnyz77m clxdcg6na03gga69l6zzvcedf clxdcgjj903gha69l6bafnvyu"],
   ["Veneer Zirconia", "cme6xvfb201tep3jaqocg0bs5 cme6xwq0q01tgp3jaieliky73 cme6xyrhu01tip3jan2hv338c cme6xw6xi01tfp3jar2ow2kq0 cme6xy6eh01thp3ja81f4mjdk cme6xz53w01tjp3ja78xpih78 cmmufd75u18tldxjg4110ekvr"],
+  ["Whitening", "clv0exlc202m3aw09ycyrs0i6 cmfuz2aef1danm045h9ortuuu"],
   // Tanam
   ["Bone Graft", "cltx2i0il1z5j9y09a1extdv7 clvgxrzkn087jd708eie0xm7v cltx295711unr9y09ip2ycaj8 clu2j50ri00g9b309kdgzpzxu cm3ifx28n13y8qt7igpwveeo3 cltx2a0dg1v3f9y09ojvwxt75 cm1j966i70a0ib1gk21lxuooc cm3ifxd2h13y9qt7i9q19twnl"],
   ["Bridge - per gigi", "cm49s3ypo0bhnk9sc4qyvs0ij"],

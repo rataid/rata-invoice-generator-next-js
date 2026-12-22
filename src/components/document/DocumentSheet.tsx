@@ -39,7 +39,7 @@ export function DocumentSheet({ view }: { view: DocumentView }) {
         )}
         <Header view={view} />
         <CustomerBox customer={view.customer} infoRows={view.infoRows} />
-        <ItemsTable nameHeading={view.nameHeading} rows={view.rows} />
+        <ItemsTable nameHeading={view.nameHeading} rows={view.rows} note={view.fullNote} />
         <Vouchers codes={view.appliedVouchers} />
         <Lower view={view} />
         <Signature signature={view.signature} />
