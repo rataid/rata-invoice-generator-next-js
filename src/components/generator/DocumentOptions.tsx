@@ -1,4 +1,6 @@
+import { Select } from '@/components/ui/Select';
 import { Switch } from '@/components/ui/Switch';
+import { CLINICS, clinicForUnit } from '@/lib/view/clinics';
 import { Tabs } from '@/components/ui/Tabs';
 import { isTanamVinir } from '@/lib/order/classify';
 import type { Availability } from '@/lib/order/availability';
@@ -19,9 +21,15 @@ interface Props {
   onAlias: (on: boolean) => void;
   onFullInvoice: (on: boolean) => void;
   onHideDentistFeeItems: (on: boolean) => void;
+  onClinic: (clinicId: string | null) => void;
 }
 
-const BRAND_TABS = (Object.keys(DEFAULT_BRANDS) as BrandKey[]).map((key) => ({ id: key, label: DEFAULT_BRANDS[key].name }));
+const CLINIC_OPTIONS = [
+  { value: '', label: 'Empty' },
+  ...CLINICS.map((c) => ({ value: c.unitId, label: c.location })),
+];
+
+const BRAND_TABS =(Object.keys(DEFAULT_BRANDS) as BrandKey[]).map((key) => ({ id: key, label: DEFAULT_BRANDS[key].name }));
 
 export function DocumentOptions(p: Props) {
   const { state, facts, available } = p;
@@ -56,10 +64,10 @@ export function DocumentOptions(p: Props) {
       {!invoice && isTanamVinir(facts.type) && (
         <div className={styles.option}>
           <div className={styles.optionText}>
-            <div className={styles.optionLabel}>Full invoice</div>
+            <div className={styles.optionLabel}>Full receipt</div>
             <div className={styles.hint}>On: every payment up to this order. Off: only this order&apos;s last payment.</div>
           </div>
-          <Switch label="Full invoice" checked={state.fullInvoiceOn} onChange={(e) => p.onFullInvoice(e.target.checked)} />
+          <Switch label="Full receipt"checked={state.fullInvoiceOn} onChange={(e) => p.onFullInvoice(e.target.checked)} />
         </div>
       )}
 
@@ -97,6 +105,20 @@ export function DocumentOptions(p: Props) {
         <Tabs label="Brand" items={BRAND_TABS} value={state.brand} onChange={(id) => p.onBrand(id as BrandKey)} />
         <div className={styles.hint}>Automatic, can be changed.</div>
       </div>
+
+      {state.data && !clinicForUnit(state.data.order.order.unit_id) && (
+        <div className={styles.group}>
+          <div className={styles.optionLabel}>Clinic</div>
+          <Select
+            label="Clinic"
+            hideLabel
+            value={state.clinicId ?? ''}
+            options={CLINIC_OPTIONS}
+            onChange={(e) => p.onClinic(e.target.value || null)}
+          />
+          <div className={styles.hint}>This order&apos;s unit is not in the clinic list.</div>
+        </div>
+      )}
     </Section>
   );
 }

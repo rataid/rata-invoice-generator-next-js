@@ -125,10 +125,6 @@ export function receiptName(title: string, rules: Pick<MapRules, 'receipt'> = DE
   return rules.receipt[normName(title)] || title;
 }
 
-export function mapReceiptNames(rows: readonly DocLine[], rules: Pick<MapRules, 'receipt'> = DEFAULT_RULES): DocLine[] {
-  return rows.map((x) => ({ ...x, title: receiptName(x.title, rules) }));
-}
-
 export function stageName(stageId: string | null | undefined, fallback: string, rules: Pick<MapRules, 'stages'> = DEFAULT_RULES): string {
   return stageId && rules.stages[stageId] ? rules.stages[stageId] : fallback;
 }

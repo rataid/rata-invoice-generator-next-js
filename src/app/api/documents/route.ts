@@ -1,6 +1,5 @@
 import type { Prisma } from '@prisma/client';
 import { fail } from '@/lib/auth/request';
-import { readTokenSession } from '@/lib/auth/session';
 import { db } from '@/lib/db/client';
 
 export const dynamic = 'force-dynamic';
@@ -9,8 +8,6 @@ const MAX_ITEMS = 200;
 const MAX_QUERY_LENGTH = 100;
 
 export async function GET(req: Request) {
-  const session = await readTokenSession(req);
-  if (!session) return fail('Not signed in.', 401);
 
   const params = new URL(req.url).searchParams;
   const q = (params.get('q') ?? '').trim();

@@ -1,13 +1,10 @@
 import { fail, originMatchesHost } from '@/lib/auth/request';
-import { readTokenSession } from '@/lib/auth/session';
 import { db } from '@/lib/db/client';
 import { downloadState } from '@/lib/db/downloads';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
-  const session = await readTokenSession(req);
-  if (!session) return fail('Not signed in.', 401);
   if (!originMatchesHost(req)) return fail('Forbidden.', 403);
 
   let body: any;
@@ -19,7 +16,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       const locked = await tx.$queryRaw<{ type: 'INVOICE' | 'RECEIPT' }[]>`SELECT "type" FROM "Document" WHERE "id" = ${params.id} FOR UPDATE`;
       if (locked.length === 0) return null;
       const { downloadCount, firstIsSummary } = await downloadState(tx, params.id);
-      const isSummary = firstIsSummary ?? (locked[0].type === 'INVOICE' && body.isSummary);
+      const isSummary = firstIsSummary ?? body.isSummary;
       const copyMark = isSummary || downloadCount > 0;
       const row = await tx.documentDownload.create({
         data: { documentId: params.id, isSummary, copyMark },

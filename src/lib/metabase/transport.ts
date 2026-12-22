@@ -25,12 +25,6 @@ export const errorText = (err: unknown): string => {
 const codeOf = (status: number): string =>
   status === 403 ? 'forbidden' : status === 502 ? 'unreachable' : status === 503 ? 'server_not_connected' : 'tool_error';
 
-// Never settles, so nothing after the redirect runs or shows an error
-function redirectToSignIn(): Promise<null> {
-  const next = encodeURIComponent(window.location.pathname + window.location.search);
-  window.location.assign(`/api/auth/start?next=${next}`);
-  return new Promise<null>(() => {});
-}
 
 // An empty value would leave the required parameter unset, so '-' is sent and simply matches nothing
 const toParameters = (params: Record<string, string>) =>
@@ -44,7 +38,6 @@ export async function runQuestion<T>(id: number, params: Record<string, string>)
     cache: 'no-store',
   });
   const json = await res.json().catch(() => ({}));
-  if (res.status === 401) return redirectToSignIn();
   if (!res.ok) throw new MetabaseError(json.error || `Metabase request failed (${res.status})`, codeOf(res.status));
   const rows = json && json.rows;
   if (!rows) throw new Error('Unknown Metabase answer format.');

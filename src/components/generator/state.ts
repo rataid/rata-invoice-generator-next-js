@@ -16,6 +16,7 @@ export interface GeneratorState {
   aliasOn: boolean;
   fullInvoiceOn: boolean;
   hideDentistFeeItems: boolean;
+  clinicId: string | null;
   notes: string;
   diagnosis: string;
   documentNumber: string | null;
@@ -32,6 +33,7 @@ export type Action =
   | { type: 'aliasSet'; on: boolean }
   | { type: 'fullInvoiceSet'; on: boolean }
   | { type: 'hideDentistFeeItemsSet'; on: boolean }
+  | { type: 'clinicChosen'; clinicId: string | null }
   | { type: 'notesChanged'; notes: string }
   | { type: 'diagnosisChanged'; diagnosis: string }
   | { type: 'numberIssued'; orderId: string; document: DocumentKind; documentNumber: string; documentId: string }
@@ -49,6 +51,7 @@ export const initialState: GeneratorState = {
   aliasOn: true,
   fullInvoiceOn: false,
   hideDentistFeeItems: true,
+  clinicId: null,
   notes: '',
   diagnosis: '',
   ...noDocument,
@@ -69,6 +72,7 @@ export function reducer(state: GeneratorState, action: Action): GeneratorState {
         aliasOn: true,
         fullInvoiceOn: false,
         hideDentistFeeItems: true,
+        clinicId: null,
         notes: action.loaded.data.order.order.notes ?? '',
         diagnosis: '',
         ...noDocument,
@@ -84,13 +88,14 @@ export function reducer(state: GeneratorState, action: Action): GeneratorState {
     case 'aliasSet': return { ...state, aliasOn: action.on };
     case 'fullInvoiceSet': return { ...state, fullInvoiceOn: action.on };
     case 'hideDentistFeeItemsSet': return { ...state, hideDentistFeeItems: action.on };
+    case 'clinicChosen': return { ...state, clinicId: action.clinicId };
     case 'notesChanged': return { ...state, notes: action.notes };
     case 'diagnosisChanged': return { ...state, diagnosis: action.diagnosis };
     case 'paneChosen': return { ...state, pane: action.pane };
   }
 }
 
-export const isSummaryDocument = (s: GeneratorState) => s.document === 'invoice' && s.fullInvoiceOn;
+export const isSummaryDocument = (s: GeneratorState) => s.fullInvoiceOn;
 
 export const viewOptions = (s: GeneratorState): ViewOptions => ({
   document: s.document,
@@ -98,6 +103,7 @@ export const viewOptions = (s: GeneratorState): ViewOptions => ({
   aliasOn: s.aliasOn,
   fullInvoiceOn: s.fullInvoiceOn,
   hideDentistFeeItems: s.hideDentistFeeItems,
+  clinicId: s.clinicId,
   notes: s.notes,
   diagnosis: s.diagnosis,
   documentNumber: s.documentNumber ?? '—',

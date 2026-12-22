@@ -1,5 +1,6 @@
-import { availability, type Availability } from '@/lib/order/availability';
+import { availability, hasAlignerItem, type Availability } from '@/lib/order/availability';
 import { DEFAULT_BRANDS, DEFAULT_FOOTER, DEFAULT_SIGNER } from './brands';
+import { clinicByUnitId, clinicForUnit } from './clinics';
 import { brandKeyFor, isTanamVinir, readClassification } from '@/lib/order/classify';
 import { hiddenItems } from '@/lib/order/hidden-items';
 import { DEFAULT_RULES } from '@/lib/order/map-lines';
@@ -29,7 +30,7 @@ export function buildView(data: OrderData, options: ViewOptions): DocumentView {
   const tv = isTanamVinir(type);
   const parsed = parseOrder(data.order);
   const plan = planFor(data, tv, cls.plannedOrderId);
-  const av: Availability = availability(true, type, plan, options.fullInvoiceOn);
+  const av: Availability = availability(true, type, plan, options.fullInvoiceOn, hasAlignerItem(data.order));
 
   const chosen = chooseBody({
     kind, type, ref: String(o.ref), parsed, storedTotalPayment: o.total_payment, plan,
@@ -55,7 +56,7 @@ export function buildView(data: OrderData, options: ViewOptions): DocumentView {
     kind,
     title: receipt ? 'RECEIPT' : 'INVOICE',
     brand: { key: brand.key, name: brand.name, color: brand.color, logoSrc: `/logos/${brand.key}.svg`, watermark: brand.watermark },
-    clinic: clinicContact(brand.clinic, header, data.visit),
+    clinic: clinicContact(clinicForUnit(o.unit_id) ?? clinicByUnitId(options.clinicId)),
     documentNumber: options.documentNumber ?? null,
     copyMark: options.copyMark ?? false,
     infoRows: infoRows(kind, {

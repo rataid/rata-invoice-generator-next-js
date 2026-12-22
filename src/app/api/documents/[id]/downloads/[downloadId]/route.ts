@@ -1,12 +1,9 @@
 import { fail, originMatchesHost } from '@/lib/auth/request';
-import { readTokenSession } from '@/lib/auth/session';
 import { db } from '@/lib/db/client';
 
 export const dynamic = 'force-dynamic';
 
 export async function PATCH(req: Request, { params }: { params: { id: string; downloadId: string } }) {
-  const session = await readTokenSession(req);
-  if (!session) return fail('Not signed in.', 401);
   if (!originMatchesHost(req)) return fail('Forbidden.', 403);
 
   let body: any;

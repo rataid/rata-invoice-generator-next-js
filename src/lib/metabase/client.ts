@@ -1,4 +1,4 @@
-import { availability, firstAvailable, noDocumentWarning } from '@/lib/order/availability';
+import { availability, firstAvailable, hasAlignerItem, noDocumentWarning } from '@/lib/order/availability';
 import { brandKeyFor, isTanamVinir, readClassification } from '@/lib/order/classify';
 import { orderFacts } from '@/lib/order/order-facts';
 import { parseOrder } from '@/lib/order/order-lines';
@@ -120,7 +120,7 @@ export async function loadOrder(ref: string): Promise<LoadedOrder> {
 
   const data: OrderData = { order, classify, chain, planOrders, planProducts, signature, visit, slip, address, region };
   const facts = orderFacts(data);
-  const available = availability(true, facts.type, facts.plan, false);
+  const available = availability(true, facts.type, facts.plan, false, hasAlignerItem(order));
   const noDocument = noDocumentWarning(available);
   if (noDocument) warnings.push(noDocument);
   return { data, warnings, firstDocument: firstAvailable(available) };

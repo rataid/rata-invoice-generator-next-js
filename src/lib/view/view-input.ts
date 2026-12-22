@@ -27,6 +27,8 @@ export interface ViewOptions {
   aliasOn: boolean;
   fullInvoiceOn: boolean;
   hideDentistFeeItems: boolean;
+  /** unitId of the clinic picked when the order's own unit is not in the clinic list. */
+  clinicId?: string | null;
   /** Defaults to the order's own notes. */
   notes?: string;
   diagnosis?: string;

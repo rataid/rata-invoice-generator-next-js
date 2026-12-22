@@ -1,4 +1,5 @@
 import type { Clinic, Signer } from './brands';
+import type { ClinicRow } from './clinics';
 import type {
   InvoiceType, RawAddress, RawHeader, RawOrder, RawRegion, RawSignature, RawSignatureRow, RawVisitAndUnit,
 } from '@/lib/order/types';
@@ -23,23 +24,10 @@ export function pickHeader(headers: readonly RawHeader[] | null, o: RawOrder, vi
     || (type ? list.find((x) => String(x.label || '').toUpperCase() === type) : null) || list.find((x) => x.is_primary) || null;
 }
 
-const FIVE_DIGIT_POSTCODE_AT_END = /\b\d{5}\.?$/;
-
-function unitAddress(unit: NonNullable<RawVisitAndUnit['unit']>): string {
-  const address = clean(unit.a).replace(/\*[^*]*\*/g, '').replace(/\s{2,}/g, ' ').trim();
-  const postcode = clean(unit.pc);
-  return address && postcode && !FIVE_DIGIT_POSTCODE_AT_END.test(address) ? `${address} ${postcode}` : address;
-}
-
-export function clinicContact(clinic: Clinic, header: RawHeader | null, visit: RawVisitAndUnit | null): Clinic {
-  const unit = visit && visit.unit;
-  return {
-    ...clinic,
-    name: (unit && clean(unit.n)) || clinic.name,
-    address: (unit && unitAddress(unit)) || clinic.address,
-    email: (header && clean(header.email)) || clinic.email,
-    phone: (header && phoneFmt(clean(header.phone))) || clinic.phone,
-  };
+export function clinicContact(row: ClinicRow | null): Clinic {
+  return row
+    ? { name: row.name, address: row.address, email: row.email, phone: phoneFmt(row.phone) }
+    : { name: '', address: '', email: '', phone: '' };
 }
 
 /** Order signature, else the unit signature (question 1967, only asked when the order has none), else the primary one. */
