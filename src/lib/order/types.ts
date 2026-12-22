@@ -57,6 +57,7 @@ export interface RawOrderItem {
   product_id: string | null;
   // Only when the item has an aligner_order_id
   stage_id: string | null;
+  ptype?: string | null;
   exj: boolean | null;
   title: string;
   quantity: number;
@@ -169,7 +170,7 @@ export type RawSignature = RawSignatureRow | null;
 
 export interface RawVisitAndUnit {
   visit: string | null;
-  unit: { h: string | null; s: string | null; n: string | null; a: string | null; pc: string | null } | null;
+  unit: { h: string | null; s: string | null } | null;
 }
 
 // pop is the planned_order_product id (null = not linked to the plan)

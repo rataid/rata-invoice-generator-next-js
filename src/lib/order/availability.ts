@@ -1,6 +1,6 @@
 import { rupiah } from '@/lib/money/money';
 import { isTanamVinir } from './classify';
-import type { InvoiceType, PlanData } from './types';
+import type { InvoiceType, PlanData, RawOrderAnswer } from './types';
 
 export interface DocAvailability {
   ok: boolean;
@@ -16,10 +16,16 @@ export interface Availability {
 const NOT_LOADED: DocAvailability = { ok: false, why: 'Get an order first.' };
 const OK: DocAvailability = { ok: true, why: '' };
 
+const NO_ALIGNER_INVOICE: DocAvailability = { ok: false, why: 'Aligner orders have no invoice.' };
+
+export const hasAlignerItem = (order: RawOrderAnswer): boolean => !!order.items?.some((i) => String(i.ptype ?? '').toUpperCase() === 'ALIGNER');
+
 // Paid means COMPLETED orders only; already applied when plan.rule2.paid is built
-export function availability(loaded: boolean, type: InvoiceType | null, plan: PlanData | null, fullInvoiceOn: boolean): Availability {
+export function availability(
+  loaded: boolean, type: InvoiceType | null, plan: PlanData | null, fullInvoiceOn: boolean, hasAligner: boolean
+): Availability {
   if (!loaded) return { loaded: false, invoice: NOT_LOADED, receipt: NOT_LOADED };
-  if (!isTanamVinir(type)) return { loaded: true, invoice: OK, receipt: OK };
+  if (!isTanamVinir(type)) return { loaded: true, invoice: hasAligner ? NO_ALIGNER_INVOICE : OK, receipt: OK };
 
   const r2 = plan && plan.rule2;
   const hasSlip = !!(plan && plan.slipInvoice && plan.slipInvoice.lines.length);
@@ -40,7 +46,7 @@ export function availability(loaded: boolean, type: InvoiceType | null, plan: Pl
   const receipt: DocAvailability = n
     ? { ok: true, why: `${n} payment term(s) up to this order.` }
     : { ok: false, why: 'This order is not a payment term of the plan.' };
-  return { loaded: true, invoice, receipt };
+  return { loaded: true, invoice: hasAligner ? NO_ALIGNER_INVOICE : invoice, receipt };
 }
 
 export function firstAvailable(av: Availability): 'invoice' | 'receipt' {
