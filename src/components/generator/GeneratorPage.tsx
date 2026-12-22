@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { Button } from '@/components/ui/Button';
-import { availability } from '@/lib/order/availability';
+import { availability, hasAlignerItem } from '@/lib/order/availability';
 import { buildView } from '@/lib/view/build-view';
 import { DEFAULT_BRANDS } from '@/lib/view/brands';
 import { orderFacts } from '@/lib/order/order-facts';
@@ -15,7 +15,6 @@ import { NumberForm } from './NumberForm';
 import { OrderForm } from './OrderForm';
 import { PreviewPane } from './PreviewPane';
 import { initialState, isSummaryDocument, reducer, viewOptions, type MobilePane } from './state';
-import { UserMenu } from './UserMenu';
 import { useGenerate, type Issued } from './useGenerate';
 import { useDownload } from './useDownload';
 import { useOrder } from './useOrder';
@@ -36,7 +35,7 @@ export function GeneratorPage() {
 
   const view = useMemo(() => (state.data ? buildView(state.data, viewOptions(state)) : null), [state]);
   const facts = useMemo(() => (state.data ? orderFacts(state.data) : null), [state.data]);
-  const available = facts ? availability(true, facts.type, facts.plan, state.fullInvoiceOn) : null;
+  const available = facts ? availability(true, facts.type, facts.plan, state.fullInvoiceOn, !!state.data && hasAlignerItem(state.data.order)) : null;
   const onIssued = useCallback((issued: Issued) => dispatch({ type: 'numberIssued', ...issued }), []);
   const generate = useGenerate(state.data, state.document, onIssued);
   const pdf = useDownload(view, state.documentId ? { documentId: state.documentId, isSummary: isSummaryDocument(state) } : null);
@@ -60,7 +59,7 @@ export function GeneratorPage() {
       <p className={styles.printNotice}>Use Download.</p>
       <div className={styles.app}>
         <aside className={styles.editor}>
-          <div className={styles.toolbar}>{downloadButton(styles.toolbarDownload)}<UserMenu /></div>
+          <div className={styles.toolbar}>{downloadButton(styles.toolbarDownload)}</div>
           <Messages error={order.error || generate.error || pdf.error} loaded={loaded} warnings={state.loadWarnings} />
           <OrderForm
             orderRef={state.ref}
@@ -81,6 +80,7 @@ export function GeneratorPage() {
               onAlias={(on) => dispatch({ type: 'aliasSet', on })}
               onFullInvoice={(on) => dispatch({ type: 'fullInvoiceSet', on })}
               onHideDentistFeeItems={(on) => dispatch({ type: 'hideDentistFeeItemsSet', on })}
+              onClinic={(clinicId) => dispatch({ type: 'clinicChosen', clinicId })}
             />
           )}
           {showNotes && (
