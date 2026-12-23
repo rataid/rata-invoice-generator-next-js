@@ -90,7 +90,7 @@ export function DocumentOptions(p: Props) {
         </div>
       )}
 
-      {invoice && (
+      {(invoice || facts.type === 'RATA') && (
         <div className={styles.option}>
           <div className={styles.optionText}>
             <div className={styles.optionLabel}>Hide dentist fee items</div>

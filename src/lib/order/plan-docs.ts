@@ -1,6 +1,7 @@
 import { rupiah } from '@/lib/money/money';
 import { fmtDate } from '@/lib/view/format-date';
 import { num } from './num';
+import { isBlockedStatus } from './order-status';
 import type {
   DocBody, DocLine, DocTotals, PlanData, PlanRule, RawPlanOrder, RawPlanProducts, RawSlip, SlipInvoice,
 } from './types';
@@ -80,7 +81,7 @@ export function buildPlanData(
   }
   const slipInvoice: SlipInvoice | null = slipLines ? { ref: (slip && slip.ref) || '', lines: slipLines, total: S || 0 } : null;
   return {
-    data: { plannedOrderId, planInvoice: products, planOrders: terminOrdersUpTo(plan, ref), planPaidOrders: orders, planPaid: paid, slipInvoice, rule2 },
+    data: { plannedOrderId, planInvoice: products, planOrders: terminOrdersUpTo(plan.filter((x) => !isBlockedStatus(x.status)), ref), planPaidOrders: orders, planPaid: paid, slipInvoice, rule2 },
     warnings,
   };
 }
