@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import { REF_PATTERN, loadOrder, orderErrorMessage, type LoadedOrder } from '@/lib/metabase/client';
 import { MetabaseError } from '@/lib/metabase/transport';
+import type { DocumentKind } from '@/lib/view/view';
 
-async function refForNumber(rawNumber: string): Promise<string> {
+async function refForNumber(rawNumber: string): Promise<{ ref: string; document: DocumentKind }> {
   const number = rawNumber.trim().toUpperCase();
   const res = await fetch(`/api/documents?q=${encodeURIComponent(number)}`, { cache: 'no-store' });
   const json = await res.json().catch(() => null);
@@ -11,7 +12,7 @@ async function refForNumber(rawNumber: string): Promise<string> {
   }
   const match = json.items.find((item: { numberDocument: string }) => item.numberDocument.toUpperCase() === number);
   if (!match) throw new Error('No document with that number.');
-  return String(match.orderRef);
+  return { ref: String(match.orderRef), document: match.type === 'RECEIPT' ? 'receipt' : 'invoice' };
 }
 
 export function useOrder(onLoaded: (loaded: LoadedOrder) => void, onRefFound: (ref: string) => void) {
@@ -23,15 +24,18 @@ export function useOrder(onLoaded: (loaded: LoadedOrder) => void, onRefFound: (r
     setError('');
     try {
       let ref = rawRef.trim();
+      let preferred: DocumentKind | undefined;
       if (rawNumber.trim()) {
-        ref = await refForNumber(rawNumber);
+        const found = await refForNumber(rawNumber);
+        ref = found.ref;
+        preferred = found.document;
         onRefFound(ref);
       }
       if (!REF_PATTERN.test(ref)) {
         setError('Enter a valid order ref (letters/digits).');
         return;
       }
-      onLoaded(await loadOrder(ref));
+      onLoaded(await loadOrder(ref, preferred));
     } catch (err) {
       setError(err instanceof MetabaseError ? orderErrorMessage(err) : (err as Error).message);
     } finally {

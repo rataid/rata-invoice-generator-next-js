@@ -36,7 +36,7 @@ export type Action =
   | { type: 'clinicChosen'; clinicId: string | null }
   | { type: 'notesChanged'; notes: string }
   | { type: 'diagnosisChanged'; diagnosis: string }
-  | { type: 'numberIssued'; orderId: string; document: DocumentKind; documentNumber: string; documentId: string }
+  | { type: 'numberIssued'; orderId: string; document: DocumentKind; documentNumber: string; documentId: string; notes: string | null; diagnosis: string | null }
   | { type: 'paneChosen'; pane: MobilePane };
 
 const noDocument = { documentNumber: null, documentId: null };
@@ -82,7 +82,13 @@ export function reducer(state: GeneratorState, action: Action): GeneratorState {
       return action.document === state.document ? state : { ...state, document: action.document, ...noDocument };
     case 'numberIssued':
       return state.data && state.data.order.order.id === action.orderId && state.document === action.document
-        ? { ...state, documentNumber: action.documentNumber, documentId: action.documentId }
+        ? {
+          ...state,
+          documentNumber: action.documentNumber,
+          documentId: action.documentId,
+          notes: action.notes ?? state.notes,
+          diagnosis: action.diagnosis ?? state.diagnosis,
+        }
         : state;
     case 'brandChosen': return { ...state, brand: action.brand };
     case 'aliasSet': return { ...state, aliasOn: action.on };

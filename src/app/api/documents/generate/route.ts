@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 
 const MAX_TRIES = 5;
 const MAX_TEXT_LENGTH = 100;
+const MAX_NOTE_LENGTH = 2000;
 const TYPES: readonly string[] = ['INVOICE', 'RECEIPT'];
 
 const isText = (value: unknown): value is string =>
@@ -20,8 +21,13 @@ const publicFields = {
   orderId: true,
   orderRef: true,
   numberDocument: true,
+  notes: true,
+  diagnosis: true,
   createdAt: true
 } as const;
+
+const optionalText = (value: unknown): value is string | undefined =>
+  value === undefined || (typeof value === 'string' && value.length <= MAX_NOTE_LENGTH);
 
 export async function POST(req: Request) {
   if (!originMatchesHost(req)) return fail('Forbidden.', 403);
@@ -29,8 +35,8 @@ export async function POST(req: Request) {
   let body: any;
   try { body = await req.json(); } catch { return fail('Invalid request.', 400); }
   if (!body || typeof body !== 'object') return fail('Invalid request.', 400);
-  const { type, orderId, orderRef } = body;
-  if (typeof type !== 'string' || !TYPES.includes(type) || !isText(orderId) || !isText(orderRef)) {
+  const { type, orderId, orderRef, notes, diagnosis } = body;
+  if (typeof type !== 'string' || !TYPES.includes(type) || !isText(orderId) || !isText(orderRef) || !optionalText(notes) || !optionalText(diagnosis)) {
     return fail('Invalid request.', 400);
   }
   const documentType = type as DocumentType;
@@ -52,7 +58,7 @@ export async function POST(req: Request) {
       const numberDocument = formatNumber(documentType, nextRunning(last?.numberDocument ?? null), now);
       try {
         const created = await db.document.create({
-          data: { type: documentType, orderId, orderRef, numberDocument },
+          data: { type: documentType, orderId, orderRef, numberDocument, notes, diagnosis },
           select: publicFields
         });
         return Response.json(created);
