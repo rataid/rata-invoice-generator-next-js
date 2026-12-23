@@ -1,6 +1,6 @@
 .app { display: grid; grid-template-columns: 440px 1fr; height: 100vh; }
 .editor { overflow-y: auto; background: var(--color-surface); border-right: 1px solid var(--color-border); padding: 14px 16px 60px; }
-.toolbar { display: flex; gap: var(--space-2); position: sticky; top: -14px; background: var(--color-surface); padding: 10px 0; z-index: 5; border-bottom: 1px solid var(--color-border); margin-bottom: 12px; }
+.toolbar { display: flex; justify-content: space-between; gap: var(--space-2); position: sticky; top: -14px; background: var(--color-surface); padding: 10px 0; z-index: 5; border-bottom: 1px solid var(--color-border); margin-bottom: 12px; }
 .panes { display: none; }
 .paneOn { outline: 2px solid var(--color-primary); }
 .paneDownload { flex: 1; }

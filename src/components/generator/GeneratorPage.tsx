@@ -9,6 +9,7 @@ import { orderFacts } from '@/lib/order/order-facts';
 import type { LoadedOrder } from '@/lib/metabase/client';
 import { DocumentOptions } from './DocumentOptions';
 import { DownloadButton } from './DownloadButton';
+import { LogoutButton } from './LogoutButton';
 import { Messages } from './Messages';
 import { NotesForm } from './NotesForm';
 import { NumberForm } from './NumberForm';
@@ -59,7 +60,7 @@ export function GeneratorPage() {
       <p className={styles.printNotice}>Use Download.</p>
       <div className={styles.app}>
         <aside className={styles.editor}>
-          <div className={styles.toolbar}>{downloadButton(styles.toolbarDownload)}</div>
+          <div className={styles.toolbar}>{downloadButton(styles.toolbarDownload)}<LogoutButton /></div>
           <Messages error={order.error || generate.error || pdf.error} loaded={loaded} warnings={state.loadWarnings} />
           <OrderForm
             orderRef={state.ref}
