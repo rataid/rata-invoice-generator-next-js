@@ -37,6 +37,7 @@ export async function runQuestion<T>(id: number, params: Record<string, string>)
     body: JSON.stringify({ id, parameters: toParameters(params) }),
     cache: 'no-store',
   });
+  if (res.status === 401) window.location.assign('/login');
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new MetabaseError(json.error || `Metabase request failed (${res.status})`, codeOf(res.status));
   const rows = json && json.rows;
