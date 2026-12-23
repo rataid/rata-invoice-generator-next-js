@@ -36,7 +36,7 @@ export function GeneratorPage() {
 
   const view = useMemo(() => (state.data ? buildView(state.data, viewOptions(state)) : null), [state]);
   const facts = useMemo(() => (state.data ? orderFacts(state.data) : null), [state.data]);
-  const available = facts ? availability(true, facts.type, facts.plan, state.fullInvoiceOn, !!state.data && hasAlignerItem(state.data.order)) : null;
+  const available = facts ? availability(true, facts.type, facts.plan, state.fullInvoiceOn, !!state.data && hasAlignerItem(state.data.order), state.data?.order.order.status ?? null) : null;
   const onIssued = useCallback((issued: Issued) => dispatch({ type: 'numberIssued', ...issued }), []);
   const generate = useGenerate(state.data, state.document, onIssued);
   const pdf = useDownload(view, state.documentId ? { documentId: state.documentId, isSummary: isSummaryDocument(state) } : null);

@@ -1,5 +1,6 @@
 import { rupiah } from '@/lib/money/money';
 import { isTanamVinir } from './classify';
+import { blockedStatusWhy, isBlockedStatus } from './order-status';
 import type { InvoiceType, PlanData, RawOrderAnswer } from './types';
 
 export interface DocAvailability {
@@ -22,9 +23,13 @@ export const hasAlignerItem = (order: RawOrderAnswer): boolean => !!order.items?
 
 // Paid means COMPLETED orders only; already applied when plan.rule2.paid is built
 export function availability(
-  loaded: boolean, type: InvoiceType | null, plan: PlanData | null, fullInvoiceOn: boolean, hasAligner: boolean
+  loaded: boolean, type: InvoiceType | null, plan: PlanData | null, fullInvoiceOn: boolean, hasAligner: boolean, status: string | null
 ): Availability {
   if (!loaded) return { loaded: false, invoice: NOT_LOADED, receipt: NOT_LOADED };
+  if (isBlockedStatus(status)) {
+    const blocked: DocAvailability = { ok: false, why: blockedStatusWhy(status) };
+    return { loaded: true, invoice: blocked, receipt: blocked };
+  }
   if (!isTanamVinir(type)) return { loaded: true, invoice: hasAligner ? NO_ALIGNER_INVOICE : OK, receipt: OK };
 
   const r2 = plan && plan.rule2;

@@ -30,7 +30,7 @@ export function buildView(data: OrderData, options: ViewOptions): DocumentView {
   const tv = isTanamVinir(type);
   const parsed = parseOrder(data.order);
   const plan = planFor(data, tv, cls.plannedOrderId);
-  const av: Availability = availability(true, type, plan, options.fullInvoiceOn, hasAlignerItem(data.order));
+  const av: Availability = availability(true, type, plan, options.fullInvoiceOn, hasAlignerItem(data.order), o.status);
 
   const chosen = chooseBody({
     kind, type, ref: String(o.ref), parsed, storedTotalPayment: o.total_payment, plan,
@@ -49,7 +49,7 @@ export function buildView(data: OrderData, options: ViewOptions): DocumentView {
   const kindName = receipt ? 'Receipt' : 'Invoice';
 
   const blocked = av[kind];
-  const hidden = receipt ? null : hiddenItems(type, plan, options.fullInvoiceOn, parsed.lines);
+  const hidden = receipt && type !== 'RATA' ? null : hiddenItems(type, plan, options.fullInvoiceOn, parsed.lines);
   const isFullDocument = receipt ? tv && options.fullInvoiceOn && !!plan?.planOrders?.length : chosen.isFull;
   const appliedVouchers =chosen.isSlip || chosen.isFull ? [] : (data.order.vouchers || []).filter(Boolean);
 

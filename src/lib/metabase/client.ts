@@ -120,7 +120,7 @@ export async function loadOrder(ref: string): Promise<LoadedOrder> {
 
   const data: OrderData = { order, classify, chain, planOrders, planProducts, signature, visit, slip, address, region };
   const facts = orderFacts(data);
-  const available = availability(true, facts.type, facts.plan, false, hasAlignerItem(order));
+  const available = availability(true, facts.type, facts.plan, false, hasAlignerItem(order), order.order.status);
   const noDocument = noDocumentWarning(available);
   if (noDocument) warnings.push(noDocument);
   return { data, warnings, firstDocument: firstAvailable(available) };

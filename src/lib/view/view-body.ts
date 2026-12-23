@@ -43,7 +43,7 @@ export function chooseBody(a: Args): ChosenBody {
   else if (slip && plan) body = slipInvoiceBody(slip, plan.planPaid);
 
   let rows = body.rows;
-  if (!receipt && a.hideDentistFeeItems) rows = hideExcluded(rows);
+  if (a.hideDentistFeeItems && (!receipt || a.type === 'RATA')) rows = hideExcluded(rows);
   if (receipt && a.aliasOn) {
     rows = rows.map((x) => {
       const aliased = tv ? x.title : aliasTitle(x, DEFAULT_RULES);
