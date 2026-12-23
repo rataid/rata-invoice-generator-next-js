@@ -2,4 +2,5 @@
 .label { font-size: 12px; color: var(--color-muted); }
 .area { width: 100%; font: inherit; padding: 5px 7px; border: 1px solid #d1d5db; border-radius: 5px; background: var(--color-surface); color: var(--color-text); resize: vertical; min-height: 48px; }
 .area:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.area:read-only { background: var(--color-page); color: var(--color-muted); cursor: not-allowed; }
 .hint { font-size: 11px; color: var(--color-muted); }

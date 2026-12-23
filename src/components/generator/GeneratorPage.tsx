@@ -38,7 +38,7 @@ export function GeneratorPage() {
   const facts = useMemo(() => (state.data ? orderFacts(state.data) : null), [state.data]);
   const available = facts ? availability(true, facts.type, facts.plan, state.fullInvoiceOn, !!state.data && hasAlignerItem(state.data.order), state.data?.order.order.status ?? null) : null;
   const onIssued = useCallback((issued: Issued) => dispatch({ type: 'numberIssued', ...issued }), []);
-  const generate = useGenerate(state.data, state.document, onIssued);
+  const generate = useGenerate(state.data, state.document, state.notes, state.diagnosis, onIssued);
   const pdf = useDownload(view, state.documentId ? { documentId: state.documentId, isSummary: isSummaryDocument(state) } : null);
 
   const showNotes = !!view && view.notes !== null && !view.blockedWhy;
@@ -86,6 +86,7 @@ export function GeneratorPage() {
           )}
           {showNotes && (
             <NotesForm
+              locked={!!state.documentNumber}
               diagnosis={state.diagnosis}
               notes={state.notes}
               onDiagnosis={(diagnosis) => dispatch({ type: 'diagnosisChanged', diagnosis })}

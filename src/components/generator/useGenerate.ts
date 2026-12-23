@@ -7,9 +7,11 @@ export interface Issued {
   document: DocumentKind;
   documentNumber: string;
   documentId: string;
+  notes: string | null;
+  diagnosis: string | null;
 }
 
-export function useGenerate(data: OrderData | null, document: DocumentKind, onIssued: (issued: Issued) => void) {
+export function useGenerate(data: OrderData | null, document: DocumentKind, notes: string, diagnosis: string, onIssued: (issued: Issued) => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const orderId = data ? data.order.order.id : '';
@@ -24,7 +26,12 @@ export function useGenerate(data: OrderData | null, document: DocumentKind, onIs
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         const existing = json && Array.isArray(json.items) ? json.items.find((item: { orderId: string }) => item.orderId === orderId) : null;
-        if (alive && existing) onIssued({ orderId, document, documentNumber: existing.numberDocument, documentId: existing.id });
+        if (alive && existing) {
+          onIssued({
+            orderId, document, documentNumber: existing.numberDocument, documentId: existing.id,
+            notes: existing.notes ?? null, diagnosis: existing.diagnosis ?? null,
+          });
+        }
       })
       .catch(() => {});
     return () => { alive = false; };
@@ -38,7 +45,7 @@ export function useGenerate(data: OrderData | null, document: DocumentKind, onIs
       const res = await fetch('/api/documents/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: document === 'receipt' ? 'RECEIPT' : 'INVOICE', orderId, orderRef }),
+        body: JSON.stringify({ type: document === 'receipt' ? 'RECEIPT' : 'INVOICE', orderId, orderRef, notes, diagnosis }),
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json || typeof json.numberDocument !== 'string' || typeof json.id !== 'string') {
@@ -50,13 +57,15 @@ export function useGenerate(data: OrderData | null, document: DocumentKind, onIs
         document,
         documentNumber: json.numberDocument,
         documentId: json.id,
+        notes: json.notes ?? null,
+        diagnosis: json.diagnosis ?? null,
       });
     } catch {
       setError('Could not generate the number.');
     } finally {
       setBusy(false);
     }
-  }, [orderId, orderRef, document, onIssued]);
+  }, [orderId, orderRef, document, notes, diagnosis, onIssued]);
 
   return { busy, error, generate };
 }

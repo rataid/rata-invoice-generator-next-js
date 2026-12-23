@@ -41,7 +41,7 @@ export async function GET(req: Request) {
         where: type ? { ...where, type } : where,
         orderBy: { createdAt: 'desc' },
         take: MAX_ITEMS,
-        select: { id: true, type: true, numberDocument: true, orderId: true, orderRef: true, createdAt: true,
+        select: { id: true, type: true, numberDocument: true, orderId: true, orderRef: true, notes: true, diagnosis: true, createdAt: true,
           _count: { select: { downloads: { where: { failedAt: null } } } } }
       }),
       db.document.count({ where: { ...where, type: 'INVOICE' } }),
