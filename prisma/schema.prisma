@@ -13,12 +13,14 @@ enum DocType {
 }
 
 model Document {
-  id             String   @id @default(cuid())
+  id             String             @id @default(cuid())
   type           DocType
   orderId        String
   orderRef       String
-  numberDocument String   @unique
-  createdAt      DateTime @default(now())
+  numberDocument String             @unique
+  notes          String?
+  diagnosis      String?
+  createdAt     DateTime           @default(now())
   downloads      DocumentDownload[]
 
   @@unique([orderId, type])
