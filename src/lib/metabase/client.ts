@@ -42,7 +42,7 @@ async function attempt<T>(call: Promise<T>, warnings: string[], message: (why: s
   }
 }
 
-export async function loadOrder(ref: string): Promise<LoadedOrder> {
+export async function loadOrder(ref: string, preferred?: DocumentKind): Promise<LoadedOrder> {
   const order = await runQuestion<RawOrderAnswer>(Q_ORDER, { ref });
   if (!order) throw new MetabaseError(`Order "${ref}" not found.`, NOT_FOUND);
   const o = order.order;
@@ -123,5 +123,5 @@ export async function loadOrder(ref: string): Promise<LoadedOrder> {
   const available = availability(true, facts.type, facts.plan, false, hasAlignerItem(order), order.order.status);
   const noDocument = noDocumentWarning(available);
   if (noDocument) warnings.push(noDocument);
-  return { data, warnings, firstDocument: firstAvailable(available) };
+  return { data, warnings, firstDocument: preferred && available[preferred].ok ? preferred : firstAvailable(available) };
 }
